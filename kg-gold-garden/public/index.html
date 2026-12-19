@@ -29,7 +29,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Manrope:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/main.css">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="64x64">
@@ -203,6 +203,11 @@
       </a>
       <a class="btn btn--outline btn--lg" href="#rate">See today's rate</a>
     </div>
+
+    <a class="hero__offer" href="#visit">
+      <b>&#8377;500</b>
+      <span>off making charges when you book a private viewing</span>
+    </a>
 
     <dl class="hero__facts reveal" data-reveal-delay="4">
       <div><dt>22K (916)</dt><dd data-rate="gold22">&mdash;</dd></div>
@@ -551,7 +556,7 @@
           </div>
           <div class="field">
             <label for="apptEmail">Email <span class="dim">(optional)</span></label>
-            <input type="email" id="apptEmail" name="email" autocomplete="email" maxlength="254" placeholder="For your confirmation">
+            <input type="email" id="apptEmail" name="email" autocomplete="email" maxlength="254" placeholder="To email you the code">
             <p class="field__error" data-error-for="email"></p>
           </div>
         </div>
@@ -589,6 +594,11 @@
         <div class="field">
           <label for="apptNotes">Anything we should know? <span class="dim">(optional)</span></label>
           <textarea id="apptNotes" name="notes" rows="3" maxlength="500" placeholder="A budget, an occasion, a design you have in mind…"></textarea>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="apptWebsite">Website</label>
+          <input type="text" id="apptWebsite" name="website" tabindex="-1" autocomplete="off">
         </div>
 
         <button class="btn btn--gold btn--block btn--lg" type="submit" id="apptSubmit">

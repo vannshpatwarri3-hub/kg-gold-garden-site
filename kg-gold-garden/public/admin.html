@@ -28,6 +28,11 @@
     </p>
   </header>
 
+  <p class="admin__notice" id="tempNotice" role="status" hidden>
+    Saved bookings, sign-ups and the gold rate are only temporary right now. They are erased
+    whenever the website restarts or sleeps. The database has not been connected yet.
+  </p>
+
   <!-- Shown until the password is accepted. -->
   <form class="admin__card admin__login" id="loginForm" novalidate hidden>
     <h2>Log in</h2>
@@ -71,14 +76,8 @@
     </p>
   </section>
 
-  <section class="admin__card" id="currentCard">
-    <h2>Showing on the website now</h2>
-    <dl class="admin__current" id="current"><div><dt>Loading…</dt><dd></dd></div></dl>
-    <p class="admin__stamp" id="stamp"></p>
-  </section>
-
   <form class="admin__card" id="rateForm" novalidate hidden>
-    <h2>Enter today's rate</h2>
+    <h2>Enter today's gold rate</h2>
 
     <div class="admin__grid">
       <div class="field">
@@ -124,9 +123,16 @@
     <p class="admin__status" id="reminderStatus" role="status" aria-live="polite"></p>
   </section>
 
+  <section class="admin__card" id="currentCard">
+    <h2>Preview</h2>
+    <p class="admin__hint">This is what visitors see on the website right now.</p>
+    <dl class="admin__current" id="current"><div><dt>Loading…</dt><dd></dd></div></dl>
+    <p class="admin__stamp" id="stamp"></p>
+  </section>
+
   <section class="admin__card" id="bookingsCard" hidden>
     <div class="admin__cardhead">
-      <h2>Private viewing requests</h2>
+      <h2>Viewing requests</h2>
       <button class="btn btn--outline btn--sm" id="refreshData" type="button">
         <span class="btn__label">Refresh</span>
         <span class="btn__spinner" aria-hidden="true"></span>
@@ -137,10 +143,31 @@
   </section>
 
   <section class="admin__card" id="subscribersCard" hidden>
-    <h2>Rate alert sign-ups</h2>
+    <h2>Rate alerts</h2>
     <p class="admin__hint" id="subscribersSummary">Loading…</p>
     <div class="records" id="subscribers"></div>
   </section>
+
+  <section class="admin__card" id="vouchersCard" hidden>
+    <h2>Code inbox</h2>
+    <p class="admin__hint" id="vouchersSummary">Loading&hellip;</p>
+    <p class="admin__hint redeem__warn" id="vouchersWarn" hidden>This list is only temporary until the database is connected, so a restart will erase it.</p>
+    <div class="records records--scroll" id="vouchers"></div>
+  </section>
+
+  <form class="admin__card admin__redeem" id="redeemForm" novalidate hidden>
+    <h2>Review your code</h2>
+    <p class="admin__hint">Type the customer&rsquo;s 8-character code while making the bill. A code works only on the day of the customer&rsquo;s private viewing, from 10:30 AM to 8 PM. A valid code takes &#8377;500 off the making charges and is marked used straight away.</p>
+    <div class="field">
+      <label for="voucherCode">Customer&rsquo;s code</label>
+      <input type="text" id="voucherCode" name="code" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 characters&hellip;">
+    </div>
+    <button class="btn btn--gold btn--block btn--lg" type="submit" id="redeemBtn">
+      <span class="btn__label">Apply ₹500 discount</span>
+      <span class="btn__spinner" aria-hidden="true"></span>
+    </button>
+    <div class="redeem__result" id="redeemResult" role="status" aria-live="polite" hidden></div>
+  </form>
 
   <p class="admin__signout" id="signOutWrap" hidden>
     <button type="button" id="logout">Log out</button>

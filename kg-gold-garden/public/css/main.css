@@ -284,7 +284,26 @@ h1, h2, h3 {
   color: transparent;
 }
 .hero__lede { max-width: 46ch; color: var(--text-muted); font-size: var(--step-1); margin-bottom: var(--sp-6); }
-.hero__cta { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-8); }
+.hero__cta { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+
+/* The making-charges offer: one quiet line under the buttons, no box, no bar. */
+.hero__offer {
+  display: flex; align-items: center; gap: var(--sp-4); width: fit-content; max-width: 100%;
+  margin-bottom: var(--sp-8); padding-left: var(--sp-4);
+  border-left: 1px solid var(--gold-500);
+  color: var(--text-muted); font-size: var(--step--1); line-height: 1.45; text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out);
+  animation: offer-in .7s var(--ease-out) .5s both;  /* on load, not on scroll: it must be seen at once */
+}
+@keyframes offer-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hero__offer { animation: none; } }
+.hero__offer b {
+  font: 600 var(--step-2)/1 var(--font-display); letter-spacing: -.01em; color: var(--emerald-900);
+  font-variant-numeric: lining-nums;
+}
+.hero__offer span { max-width: 24ch; }
+.hero__offer:hover { color: var(--accent-text); }
+.hero__offer:focus-visible { outline: 2px solid var(--gold-600); outline-offset: 6px; border-radius: 2px; }
 
 .hero__facts {
   display: flex; flex-wrap: wrap; gap: clamp(20px, 4vw, 52px);
@@ -1293,6 +1312,9 @@ output { color: var(--accent-text); font-weight: 700; font-variant-numeric: tabu
   .field-row { grid-template-columns: 1fr; gap: 0; }
   .rate-cards { grid-template-columns: 1fr; }
   .hero__cta .btn { width: 100%; }
+  .hero__cta { margin-bottom: var(--sp-4); }
+  .hero__lede { margin-bottom: var(--sp-5); }
+  .hero__offer { margin-bottom: var(--sp-6); }
   .hero__scroll { display: none; }
   .showcase__stage { min-height: 290px; aspect-ratio: 1 / 1; }
   .assurance__item { grid-template-columns: 1fr; }
@@ -1346,3 +1368,78 @@ output { color: var(--accent-text); font-weight: 700; font-variant-numeric: tabu
   }
   .voice { scroll-snap-align: start; }
 }
+
+/* --- emerald button (used where gold would be too loud) --------------------- */
+.btn--emerald { color: var(--paper-1); background: var(--emerald-900); }
+.btn--emerald:hover { background: var(--emerald-800); }
+.btn--emerald:active { transform: scale(.985); }
+
+/* --- the pop-up that hands over the ₹500 code ------------------------------ */
+.reward {
+  width: min(420px, calc(100vw - 32px)); margin: auto; padding: 0;
+  border: 0; background: transparent; color: var(--text); overflow: visible;
+}
+.reward::backdrop { background: rgba(60, 22, 28, .45); backdrop-filter: blur(6px); }
+.reward {
+  --maroon: #5A1823; --maroon-soft: #7B2A36;
+}
+.reward__card {
+  position: relative; text-align: center; color: var(--maroon);
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(28px, 7vw, 38px) clamp(22px, 6vw, 34px) clamp(20px, 5vw, 26px);
+  background: var(--paper-3); border-radius: var(--r-lg);
+}
+/* A fine gold frame inside the edge, like the border of a hallmark certificate. */
+.reward__card::before {
+  content: ''; position: absolute; inset: 8px; pointer-events: none;
+  border: 1px solid var(--gold-500); border-radius: calc(var(--r-lg) - 6px); opacity: .7;
+}
+.reward__mark { width: 42px; height: 42px; margin: 0 auto var(--sp-3); border-radius: 50%; }
+.reward__title { font: 400 var(--step-3)/1.1 var(--font-display); letter-spacing: -.02em; color: var(--maroon); }
+.reward__quote {
+  max-width: 26ch; margin: var(--sp-3) auto 0;
+  font: italic 500 clamp(1.18rem, 4.8vw, 1.3rem)/1.4 'Cormorant Garamond', Georgia, serif;
+  color: var(--maroon-soft); text-wrap: balance;
+}
+/* The code is stamped inside a round seal, the way a hallmark is. */
+.reward__seal {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 4px;
+  width: min(210px, 62vw); aspect-ratio: 1; margin: var(--sp-5) auto var(--sp-4);
+  border-radius: 50%; background: var(--paper-1); border: 1px solid var(--gold-600);
+}
+.reward__seal::before {
+  content: ''; position: absolute; inset: 6px; border-radius: 50%; pointer-events: none;
+  border: 1px dashed var(--gold-500);
+}
+.reward__seal-label { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-700); }
+.reward__seal-note { font-size: .78rem; line-height: 1.4; color: var(--text-muted); }
+.reward__code {
+  display: grid; justify-items: center; gap: 2px; margin: 2px 0;
+  font: 500 clamp(1.7rem, 8vw, 2.1rem)/1.1 var(--font-display);
+  letter-spacing: .1em; text-indent: .1em; color: var(--maroon);
+  font-variant-numeric: lining-nums tabular-nums; user-select: all;
+}
+.reward__lines { max-width: 32ch; margin: 0 auto; font-size: var(--step--1); line-height: 1.65; color: var(--text-muted); }
+.reward__mail { margin-top: var(--sp-2); font-size: var(--step--1); color: var(--text-dim); overflow-wrap: anywhere; }
+.appt__mail { margin-top: var(--sp-3); font-size: var(--step--1); color: var(--text-dim); overflow-wrap: anywhere; }
+.reward__actions { display: grid; gap: var(--sp-1); margin-top: var(--sp-4); }
+.reward__copy {
+  min-height: 48px; padding: 12px 22px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 .95rem var(--font-body); color: var(--gold-100); background: var(--maroon);
+  transition: background var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.reward__copy:hover { background: var(--maroon-soft); }
+.reward__copy:active { transform: scale(.985); }
+.reward__close {
+  min-height: 42px; border: 0; background: none; cursor: pointer;
+  font: 500 .9rem var(--font-body); color: var(--text-muted);
+}
+.reward__close:hover { color: var(--maroon); }
+.reward__copy:focus-visible, .reward__close:focus-visible { outline: 2px solid var(--gold-600); outline-offset: 3px; }
+.reward[open] .reward__card { animation: reward-in var(--dur-3) var(--ease-out); }
+@keyframes reward-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .reward[open] .reward__card { animation: none; } }
+.appt__code { font: 400 1.1rem/1.2 var(--font-display); letter-spacing: .12em; color: #5A1823; }
+
+/* Spam trap: out of sight and out of the tab order. A person never fills it. */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

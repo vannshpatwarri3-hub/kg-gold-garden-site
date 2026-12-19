@@ -300,7 +300,7 @@ ${PRIMARY}`;
 // ---------------------------------------------------------------------------
 
 export function appointmentEmail(booking) {
-  const { name, date, time, purpose, reference } = booking;
+  const { name, date, time, purpose, reference, code } = booking;
 
   const text = `Dear ${name},
 
@@ -310,6 +310,10 @@ Your appointment at ${BUSINESS.name} is confirmed.
   Date        ${date}
   Time        ${time}
   Purpose     ${purpose}
+
+Congratulations. Gold is chosen once and kept for generations. We are honoured to be part of yours.
+Your code: ${code.slice(0, 4)} ${code.slice(4)}
+₹500 off making charges. Valid only on ${date}, from 10:30 AM to 8 PM, once. Show it at the counter when your bill is made.
 
 ${ADDRESS_TEXT}
 
@@ -343,6 +347,22 @@ ${PRIMARY}`;
       ${row('Date', date)}
       ${row('Time', time)}
       ${row('Purpose', purpose)}
+    </table>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"
+           style="border:1px solid #D9C7A0;background:#EFE6D5;margin:0 0 24px;">
+      <tr><td style="padding:6px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #EADFC6;">
+          <tr><td align="center" style="padding:28px 18px 24px;">
+            <div style="font:400 30px/1.2 Georgia,'Times New Roman',serif;color:#5A1823;">Congratulations</div>
+            <div style="font:italic 400 19px/1.45 Georgia,'Times New Roman',serif;color:#7B2A36;padding:10px 0 0;">
+              &ldquo;Gold is chosen once and kept for generations. We are honoured to be part of yours.&rdquo;</div>
+            <div style="border-top:1px dashed #D9C7A0;margin:22px 24px 0;"></div>
+            <div style="font:400 34px/1.2 Georgia,'Times New Roman',serif;letter-spacing:.16em;color:#5A1823;padding:20px 0 6px;">${code.slice(0, 4)}&nbsp;&nbsp;${code.slice(4)}</div>
+            <div style="font-size:13px;line-height:1.6;color:#6B5A52;">&#8377;500 off making charges<br>Valid only on ${date}, from 10:30 AM to 8 PM.<br>Show this code at the counter when your bill is made.</div>
+          </td></tr>
+        </table>
+      </td></tr>
     </table>
 
     <p style="margin:0 0 18px;">We have set this time aside for you, so please do come. If something
@@ -379,6 +399,7 @@ export function ownerAppointmentNotice(b) {
     `Time      : ${b.time}`,
     `Purpose   : ${b.purpose}`,
     `Notes     : ${b.notes || '—'}`,
+    `₹500 code : ${b.code}`,
   ].join('\n');
 
   return {

@@ -11,6 +11,7 @@ node_modules/
 # Private — real customers' names, emails and phone numbers. Never published.
 data/subscribers.json
 data/appointments.json
+data/vouchers.json
 data/outbox/
 
 # Runtime state — recreated on first boot, and personal to each installation.

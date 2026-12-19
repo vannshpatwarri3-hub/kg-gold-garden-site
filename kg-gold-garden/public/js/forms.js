@@ -1,4 +1,70 @@
-import { $, api, esc } from './lib.js';
+import { $, api, esc, reducedMotion } from './lib.js';
+
+/** The pop-up that hands the customer their ₹500 code. */
+function showReward(res) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'reward';
+  dialog.setAttribute('aria-labelledby', 'rewardTitle');
+  const code = esc(res.code);
+  dialog.innerHTML = `
+    <div class="reward__card">
+      <img class="reward__mark" src="/assets/logo-mark.png" alt="" width="80" height="80" decoding="async">
+      <h2 class="reward__title" id="rewardTitle">Congratulations</h2>
+      <p class="reward__quote">&ldquo;Gold is chosen once and kept for generations. We are honoured to be part of yours.&rdquo;</p>
+      <div class="reward__seal">
+        <p class="reward__seal-label">Your code</p>
+        <p class="reward__code" translate="no"><span>${code.slice(0, 4)}</span><span>${code.slice(4)}</span></p>
+        <p class="reward__seal-note">&#8377;500 off making charges</p>
+      </div>
+      <p class="reward__lines">Valid only on ${esc(res.date)}, from 10:30 AM to 8 PM. Show it at the counter when your bill is made.</p>
+      <p class="reward__mail" data-mail-line></p>
+      <div class="reward__actions">
+        <button type="button" class="reward__copy" data-copy><span class="btn__label">Copy code</span></button>
+        <button type="button" class="reward__close" data-close>Close</button>
+      </div>
+      <p class="visually-hidden" role="status" data-copied></p>
+    </div>`;
+  document.body.appendChild(dialog);
+
+  const copy = dialog.querySelector('[data-copy] .btn__label');
+  dialog.querySelector('[data-copy]').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(res.code);
+      copy.textContent = 'Copied';
+      dialog.querySelector('[data-copied]').textContent = 'Code copied';
+    } catch {
+      copy.textContent = 'Please note it down';
+    }
+  });
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.showModal();
+}
+
+/** Say what really happened to the email, without making anyone wait for it. */
+function reportEmail(res, email) {
+  const say = (text) =>
+    document.querySelectorAll('[data-mail-line]').forEach((el) => (el.textContent = text));
+  const keep = 'Please take a screenshot or note the code.';
+
+  if (res.emailStatus === 'none') return say(keep);
+  say(`We are emailing your code to ${email}.`);
+
+  let tries = 0;
+  const check = async () => {
+    tries += 1;
+    let emailStatus = 'unknown';
+    try {
+      ({ emailStatus } = await api(`/api/appointments/${encodeURIComponent(res.reference)}/email`));
+    } catch {
+      /* leave the line as it is */
+    }
+    if (emailStatus === 'sent') return say(`Your code has been emailed to ${email}.`);
+    if (emailStatus === 'failed') return say(`We could not email you just now. ${keep}`);
+    if (tries < 5) setTimeout(check, 2000);
+  };
+  setTimeout(check, 2000);
+}
 
 const iso = (d) => d.toISOString().slice(0, 10);
 
@@ -126,29 +192,22 @@ export function initAppointment({ config }) {
       receipt.className = 'appt__receipt';
       receipt.setAttribute('role', 'status');
 
-      // Say only what actually happened to the confirmation email — the server
-      // waits for the answer before replying, so this is a report, not a hope.
-      const keepRef = 'Please keep your reference number handy.';
-      const mailLine =
-        {
-          sent: `A confirmation has been sent to ${body.email}.`,
-          pending: `Your confirmation email is still being sent. ${keepRef}`,
-          failed: `We could not email your confirmation just now. Your slot is booked — ${keepRef.toLowerCase()}`,
-        }[res.emailStatus] ?? keepRef;
-
       receipt.innerHTML = `
         <h4>Your appointment is confirmed</h4>
         <dl>
           <div><dt>Reference</dt><dd>${esc(res.reference)}</dd></div>
           <div><dt>Date</dt><dd>${esc(res.date)}</dd></div>
           <div><dt>Time</dt><dd>${esc(res.time)}</dd></div>
+          <div><dt>₹500 code</dt><dd class="appt__code" translate="no">${esc(res.code)}</dd></div>
         </dl>
-        <p style="margin-top:14px;color:var(--muted);font-size:var(--step--1)">${esc(mailLine)}</p>
+        <p class="appt__mail" data-mail-line></p>
         <a class="btn btn--outline" style="margin-top:16px" href="${esc(res.whatsapp)}" target="_blank" rel="noopener">
           Send us a WhatsApp note
         </a>`;
       form.parentElement.appendChild(receipt);
-      receipt.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      receipt.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      showReward(res);
+      reportEmail(res, body.email);
     } catch (err) {
       if (err.data?.errors) showErrors(form, err.data.errors);
       else status(statusEl, err.message, 'err');

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import { istNow } from './time.js';
 import { fileURLToPath } from 'node:url';
 
 import { BUSINESS, CATEGORIES, PURITY, BULLION, FINISHES } from './config.js';
@@ -24,11 +25,12 @@ import {
   verifySession,
   verifyUsername,
 } from './auth.js';
-import { ensureDirs, readJson, writeJson, append } from './store.js';
+import { ensureDirs, readJson, writeJson, append, update } from './store.js';
 import { getRates, setRates, computePrice } from './rates.js';
 import { reply as chatReply, chatMeta, whatsappLink } from './chat.js';
 import { llmsTxt } from './llms.js';
 import { PAGES, isServicePage, renderPage } from './pages.js';
+import { issueVoucher, redeemVoucher, listVouchers, voidVoucher, isDurable } from './vouchers.js';
 import {
   send,
   isMailConfigured,
@@ -263,6 +265,7 @@ app.get('/api/admin/data', requireAdmin, async (_req, res, next) => {
 
     res.json({
       ok: true,
+      durable: isDurable,
       appointments: bookings,
       subscribers: [...subscribers].reverse(),
       counts: {
@@ -276,6 +279,32 @@ app.get('/api/admin/data', requireAdmin, async (_req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+/**
+ * The counter's side of the ₹500 codes. Both routes are behind the admin login:
+ * a visitor can neither list codes nor test one.
+ */
+app.get('/api/admin/vouchers', requireAdmin, async (_req, res, next) => {
+  try {
+    res.json({ ok: true, durable: isDurable, vouchers: await listVouchers() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post('/api/admin/vouchers/redeem', limit('redeem', 60, 10 * 60e3), requireAdmin, async (req, res, next) => {
+  try {
+    res.json({ ok: true, ...(await redeemVoucher(req.body?.code)) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Whether the confirmation email of a recent booking has left yet. */
+const mailStatus = new Map();
+app.get('/api/appointments/:reference/email', limit('mailstatus', 30, 10 * 60e3), (req, res) => {
+  res.json({ ok: true, emailStatus: mailStatus.get(clean(req.params.reference, 20)) ?? 'unknown' });
 });
 
 /**
@@ -339,6 +368,7 @@ function normalisePhone(v) {
 
 // --- appointment slots ------------------------------------------------------
 const SLOT_MINUTES = 30;
+const MAX_OPEN_PER_PHONE = 3;
 const SLOTS_PER_TIME = 2; // two customers can be attended to at once
 
 function slotsForDate(dateStr) {
@@ -359,17 +389,20 @@ function slotsForDate(dateStr) {
 }
 
 function withinBookingWindow(dateStr) {
-  const d = new Date(`${dateStr}T00:00:00`);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return false;
+  const today = new Date(`${istNow().date}T00:00:00Z`);
   const max = new Date(today);
-  max.setDate(max.getDate() + 60);
+  max.setUTCDate(max.getUTCDate() + 60);
   return d >= today && d <= max;
 }
 
 // ---------------------------------------------------------------------------
 // API
 // ---------------------------------------------------------------------------
+
+// For a free uptime monitor: answering keeps the site awake on a free plan.
+app.get('/healthz', (_req, res) => res.type('text/plain').send('ok'));
 
 app.get('/api/config', async (_req, res) => {
   res.json({
@@ -496,9 +529,9 @@ app.get('/api/slots', async (req, res, next) => {
     const counts = taken.reduce((acc, b) => ((acc[b.time] = (acc[b.time] ?? 0) + 1), acc), {});
 
     // Don't offer a slot that has already passed today.
-    const now = new Date();
-    const isToday = date === now.toISOString().slice(0, 10);
-    const minutesNow = now.getHours() * 60 + now.getMinutes();
+    const now = istNow();
+    const isToday = date === now.date;
+    const minutesNow = now.minutes;
 
     res.json({
       ok: true,
@@ -514,8 +547,12 @@ app.get('/api/slots', async (req, res, next) => {
   }
 });
 
-app.post('/api/appointments', limit('appt', 6, 10 * 60e3), async (req, res, next) => {
+app.post('/api/appointments', limit('appt', 6, 10 * 60e3), limit('apptDay', 12, 24 * 60 * 60e3), async (req, res, next) => {
   try {
+    // A hidden field no person sees or fills. A bot that fills it is turned away quietly.
+    if (clean(req.body?.website, 100)) {
+      return res.status(400).json({ ok: false, errors: { name: 'Something went wrong. Please try again.' } });
+    }
     const name = clean(req.body?.name, 80);
     const phone = normalisePhone(req.body?.phone);
     const email = clean(req.body?.email, 254);
@@ -540,17 +577,6 @@ app.post('/api/appointments', limit('appt', 6, 10 * 60e3), async (req, res, next
 
     if (Object.keys(errors).length) {
       return res.status(400).json({ ok: false, errors });
-    }
-
-    const existing = await readJson('appointments.json', []);
-    const sameSlot = existing.filter(
-      (b) => b.date === date && b.time === time && b.status !== 'cancelled'
-    );
-    if (sameSlot.length >= SLOTS_PER_TIME) {
-      return res.status(409).json({
-        ok: false,
-        errors: { time: 'That slot was just taken. Please pick another time.' },
-      });
     }
 
     const reference = `KG-${date.replace(/-/g, '').slice(4)}-${crypto
@@ -579,39 +605,82 @@ app.post('/api/appointments', limit('appt', 6, 10 * 60e3), async (req, res, next
       status: 'confirmed',
       createdAt: new Date().toISOString(),
     };
-    await append('appointments.json', booking);
+    // Both are saved at the same moment, so the customer is not kept waiting.
+    // The slot check and the save happen together, so two people can never
+    // take the last place at the same moment.
+    let refusal = null;
+    await update('appointments.json', [], (list) => {
+      const live = list.filter((b) => b.date === date && b.status !== 'cancelled');
+      const today = istNow().date;
+      const open = list.filter((b) => b.phone === phone && b.status !== 'cancelled' && b.date >= today);
+      if (open.length >= MAX_OPEN_PER_PHONE) {
+        refusal = { phone: `This number already has ${MAX_OPEN_PER_PHONE} upcoming private viewings. Please attend one first, or call the shop to change it.` };
+        return list;
+      }
+      if (live.some((b) => b.phone === phone)) {
+        refusal = { date: 'This number already has a private viewing on that day. Please choose another date.' };
+        return list;
+      }
+      if (live.filter((b) => b.time === time).length >= SLOTS_PER_TIME) {
+        refusal = { time: 'That slot was just taken. Please pick another time.' };
+        return list;
+      }
+      return [...list, booking];
+    });
+    if (refusal) return res.status(409).json({ ok: false, errors: refusal });
+    const code = await issueVoucher(booking);
 
     /**
-     * The customer's confirmation goes first, the showroom's notice a moment
-     * later — EmailJS takes one email a second, so whichever is queued second
-     * waits about a second. The owner asked for the customer's email to be on
-     * its way within two seconds of pressing the button; this order is what
-     * makes that hold. Both are queued in this same instant, and the
-     * showroom's copy is still the record of the booking that survives a wipe.
-     *
-     * The page waits for the customer's email — usually a second or two — so
-     * the receipt can say "sent", "could not be sent" or "still sending" and
-     * mean it. It used to promise an email whenever mail was switched on, which
-     * was untrue for every booking while the host was silently blocking the send.
+     * The visitor sees their code at once; nothing here waits for email. The
+     * customer's copy is queued first and the showroom's about a second later,
+     * because EmailJS takes one email a second. The page asks afterwards
+     * whether the customer's copy went, so it never claims more than happened.
      */
-    const detail = { ...booking, date: prettyDate, time: label };
-    const toCustomer = email ? send({ to: email, ...appointmentEmail(detail) }) : null;
+    const detail = { ...booking, date: prettyDate, time: label, code };
+    if (email) {
+      mailStatus.set(reference, 'pending');
+      setTimeout(() => mailStatus.delete(reference), 10 * 60e3).unref();
+      send({ to: email, ...appointmentEmail(detail) }).then(
+        (r) => mailStatus.set(reference, r.delivered ? 'sent' : 'failed'),
+        () => mailStatus.set(reference, 'failed')
+      );
+    }
     send({ to: BUSINESS.email.primary, ...ownerAppointmentNotice(detail) }).catch((err) =>
       console.error('[appointment mail]', err)
     );
-    const emailStatus = toCustomer ? await settleWithin(toCustomer) : 'none';
 
     res.json({
       ok: true,
       reference,
       date: prettyDate,
       time: label,
-      emailStatus,
+      code,
+      emailStatus: email ? 'pending' : 'none',
       whatsapp: whatsappLink(
         BUSINESS.owners[0],
         `Hello ${BUSINESS.name}, I have booked an appointment. Reference ${reference}, ${prettyDate} at ${label}.`
       ),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Shop owner cancels a booking: the slot opens again and the code stops working. */
+app.post('/api/admin/appointments/:reference/cancel', limit('cancel', 40, 10 * 60e3), requireAdmin, async (req, res, next) => {
+  try {
+    const reference = clean(req.params.reference, 40);
+    let found = false;
+    await update('appointments.json', [], (list) =>
+      list.map((b) => {
+        if (b.reference !== reference || b.status === 'cancelled') return b;
+        found = true;
+        return { ...b, status: 'cancelled', cancelledAt: new Date().toISOString() };
+      })
+    );
+    if (!found) return res.status(404).json({ ok: false, error: 'That booking was not found, or is already cancelled.' });
+    await voidVoucher(reference);
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }
