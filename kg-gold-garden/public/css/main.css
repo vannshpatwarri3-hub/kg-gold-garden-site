@@ -1443,3 +1443,11 @@ output { color: var(--accent-text); font-weight: 700; font-variant-numeric: tabu
 
 /* Spam trap: out of sight and out of the tab order. A person never fills it. */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* One or two real quotes: still, centred, readable. */
+.voices--static { mask-image: none; -webkit-mask-image: none; padding-inline: var(--sp-4); }
+.voices--static .voices__row { animation: none; width: auto; justify-content: center; flex-wrap: wrap; }
+.voices--static .voice { width: min(100%, 560px); }
+.voices--static .voice__text { font-size: var(--step-0); }
+.voices__count { margin-top: var(--sp-2); }
+.voices__count a { color: var(--emerald-900); text-underline-offset: 3px; }

@@ -583,8 +583,16 @@ export async function initVoices() {
     row.style.setProperty('--voice-count', String(set.length));
   };
 
-  fill(rowA, a);
-  fill(rowB, b);
+  if (data.items.length < 3) {
+    // A few real quotes are shown still and centred. Looping a single quote
+    // across a moving strip would read as padding.
+    rowA.parentElement.classList.add('voices--static');
+    rowA.innerHTML = data.items.map(card).join('');
+    rowB.hidden = true;
+  } else {
+    fill(rowA, a);
+    fill(rowB, b);
+  }
 
   const banner = $('#voicesBanner');
   const bannerText = $('#voicesBannerText');
