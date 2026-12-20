@@ -154,10 +154,15 @@
   <div class="nav__mobile" id="mobileMenu" hidden>
     <a href="#rate">Today's rate</a>
     <a href="#collection">Collection</a>
-    <a href="#bullion">Gold biscuits</a>
-    <a href="#assurance">Our assurance</a>
+    <div class="nav__group">
+      <button type="button" class="nav__group-btn" aria-expanded="false" aria-controls="subPieces">Our pieces <svg class="icon nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="nav__sub nav__sub--list" id="subPieces" hidden><a href="#pieces/necklace-set" data-open-cat="necklace-set">Necklace sets</a><a href="#pieces/necklace" data-open-cat="necklace">Necklaces &amp; pendants</a><a href="#pieces/chain" data-open-cat="chain">Chains</a><a href="#pieces/ring" data-open-cat="ring">Rings</a><a href="#pieces/earring" data-open-cat="earring">Earrings</a><a href="#pieces/bangle" data-open-cat="bangle">Kada &amp; bangles</a><a href="#pieces/band" data-open-cat="band">Half-kada bands</a></div>
+    </div>
+    <div class="nav__group">
+      <button type="button" class="nav__group-btn" aria-expanded="false" aria-controls="subBiscuits">Gold biscuits <svg class="icon nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="nav__sub nav__sub--chips" id="subBiscuits" hidden><a href="#bullion-1g">1 g</a><a href="#bullion-2g">2 g</a><a href="#bullion-5g">5 g</a><a href="#bullion-10g">10 g</a><a href="#bullion-20g">20 g</a><a href="#bullion-50g">50 g</a><a href="#bullion-100g">100 g</a></div>
+    </div>
     <a href="#visit">Visit us</a>
-    <a href="#alerts">Rate alerts</a>
     <!-- Opens the login screen, never the rate form itself — /admin shows
          nothing until the ID and password are accepted. -->
     <a class="nav__admin" href="/admin">
@@ -410,7 +415,7 @@
       <span id="productsBannerText"></span>
     </div>
 
-    <div class="products" id="productsGrid" role="list"></div>
+    <div class="products" id="productsGrid"></div>
   </div>
 </section>
 

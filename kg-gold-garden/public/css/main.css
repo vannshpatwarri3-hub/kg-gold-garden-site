@@ -1451,3 +1451,162 @@ output { color: var(--accent-text); font-weight: 700; font-variant-numeric: tabu
 .voices--static .voice__text { font-size: var(--step-0); }
 .voices__count { margin-top: var(--sp-2); }
 .voices__count a { color: var(--emerald-900); text-underline-offset: 3px; }
+
+/* Bullion cards: the photograph takes about three quarters, the words the rest. */
+.bullion-card { padding: 0; display: flex; flex-direction: column; }
+.bullion-card__photo {
+  width: 100%; margin: 0; aspect-ratio: 4 / 5; object-fit: cover; border-bottom: 0;
+}
+.bullion-card__body { padding: var(--sp-3) var(--sp-4) var(--sp-3); display: grid; gap: 2px; }
+.bullion-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin: 0; }
+.bullion-card__weight { font-size: var(--step-1); line-height: 1.2; }
+.bullion-card__form { margin: 0; font-size: .7rem; letter-spacing: .08em; white-space: nowrap; }
+.bullion-card__price { margin: 0; font-size: var(--step-0); line-height: 1.3; }
+.bullion-card__tax { margin: 0; display: inline; font-size: .7rem; font-weight: 400; }
+.bullion-card__cta { min-height: 36px; margin-top: 2px; }
+@media (max-width: 520px) {
+  .bullion-grid { gap: var(--sp-3); }
+  .bullion-card__body { padding: var(--sp-2) var(--sp-3) var(--sp-2); }
+  .bullion-card__form { display: none; }
+  .bullion-card__weight { font-size: var(--step-0); }
+  .bullion-card__tax { display: none; } /* the section intro already says prices include GST */
+  .bullion-card__cta { min-height: 32px; margin-top: 0; }
+}
+
+/* ===== Calm refresh: mobile menu, Our pieces heads, gold biscuit cards =======
+   One rule for all three: no heavy fills, no shadows, hairline gold borders,
+   the display face for names and prices, generous quiet space. */
+
+/* --- mobile menu ----------------------------------------------------------- */
+.nav__mobile { max-height: calc(100svh - 96px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 18px; }
+.nav__mobile > a, .nav__group-btn {
+  padding: 17px 0; font-family: var(--font-display); font-size: 1.14rem; font-weight: 400;
+  letter-spacing: .005em; color: var(--emerald-900);
+}
+.nav__mobile > a { border-bottom: 1px solid var(--line); }
+.nav__group { border-bottom: 1px solid var(--line); }
+.nav__group-btn {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  background: none; border: 0; cursor: pointer; text-align: left;
+}
+.nav__chev { width: 16px; height: 16px; color: var(--gold-600); transition: rotate var(--dur-2) var(--ease-out); }
+.nav__group-btn[aria-expanded="true"] .nav__chev { rotate: 180deg; }
+.nav__sub { padding: 0 0 18px; }
+.nav__sub a { border: 0; }
+.nav__sub--list { display: grid; gap: 2px; }
+.nav__sub--list a { padding: 10px 0 10px 14px; font-size: .95rem; color: var(--text-muted); border-left: 1px solid var(--line-strong); }
+.nav__sub--list a:active { color: var(--emerald-900); }
+.nav__sub--chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.nav__sub--chips a {
+  padding: 10px 0; text-align: center; font-size: .9rem; font-weight: 500; color: var(--emerald-900);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: transparent;
+}
+.nav__sub--chips a:active { background: var(--gold-100); }
+.nav__admin { font-family: var(--font-body) !important; font-size: .82rem !important; }
+
+/* --- Our pieces: heads first ------------------------------------------------ */
+.cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-6) var(--sp-5); }
+.cat-tile {
+  display: grid; gap: 0; text-align: left; padding: 0; cursor: pointer; background: none; border: 0;
+  font: inherit; color: inherit;
+}
+.cat-tile__media { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-md); background: var(--paper-3); }
+.cat-tile__photo, .cat-tile .product__art { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 900ms var(--ease-out); }
+.cat-tile .product__art { padding: 22%; }
+.cat-tile:hover .cat-tile__photo { scale: 1.035; }
+.cat-tile__name {
+  margin-top: var(--sp-3); font-family: var(--font-display); font-size: var(--step-1); line-height: 1.2;
+  color: var(--emerald-900); font-weight: 400;
+}
+.cat-tile__count { margin-top: 3px; font-size: .78rem; letter-spacing: .04em; color: var(--text-dim); }
+.cat-tile:focus-visible .cat-tile__media { outline: 2px solid var(--gold-600); outline-offset: 3px; }
+
+/* Once a head is chosen, the heads become a quiet, swipeable line of words. */
+.products.is-open { gap: var(--sp-5); }
+.products.is-open .cat-tiles {
+  display: flex; gap: var(--sp-5); overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.products.is-open .cat-tiles::-webkit-scrollbar { display: none; }
+.products.is-open .cat-tile { flex: 0 0 auto; display: block; padding: 6px 0 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.products.is-open .cat-tile__media, .products.is-open .cat-tile__count { display: none; }
+.products.is-open .cat-tile__name { margin: 0; font-family: var(--font-body); font-size: .92rem; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.products.is-open .cat-tile.is-active { border-bottom-color: var(--gold-600); }
+.products.is-open .cat-tile.is-active .cat-tile__name { color: var(--emerald-900); }
+
+.collection__back {
+  background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit; font-size: .8rem;
+  font-weight: 500; color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .cat-tiles { grid-template-columns: repeat(2, 1fr); gap: var(--sp-5) var(--sp-3); }
+  .cat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .cat-tile:last-child:nth-child(odd) .cat-tile__media { aspect-ratio: 2 / 1; }
+  .cat-tile__name { font-size: 1.02rem; }
+}
+
+/* --- gold biscuit cards ------------------------------------------------------ */
+.bullion-card { scroll-margin-top: 92px; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; translate: none; }
+.bullion-card:hover { translate: none; box-shadow: none; border: 0; }
+.bullion-card__photo { aspect-ratio: 10 / 13; width: 100%; object-fit: cover; border-radius: var(--r-md); display: block; transition: scale 900ms var(--ease-out); }
+.bullion-card { overflow: hidden; }
+.bullion-card:hover .bullion-card__photo { scale: 1.03; }
+.bullion-card:target .bullion-card__photo { outline: 1px solid var(--gold-500); outline-offset: 4px; }
+.bullion-card__body {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--sp-3); row-gap: 10px;
+  padding: var(--sp-3) 2px 0;
+}
+.bullion-card__head { grid-column: 1; margin: 0; display: block; }
+.bullion-card__weight { font-family: var(--font-body); font-size: .82rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.bullion-card__form { display: none; }
+.bullion-card__price {
+  grid-column: 2; margin: 0; text-align: right; white-space: nowrap;
+  font-family: var(--font-display); font-size: var(--step-1); font-weight: 400; letter-spacing: -.005em; color: var(--emerald-900);
+}
+.bullion-card__tax { display: none; }
+.bullion-card__cta {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; width: 100%; margin: 0;
+  border: 1px solid var(--gold-500); border-radius: var(--r-md); background: transparent;
+  color: var(--emerald-900); font-size: .84rem; font-weight: 600; letter-spacing: .04em; text-decoration: none;
+  transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), scale var(--dur-1) var(--ease-out);
+}
+.bullion-card__cta .icon { width: 15px; height: 15px; color: var(--gold-600); transition: translate var(--dur-2) var(--ease-out); }
+.bullion-card__cta:hover { background: var(--gold-100); border-color: var(--gold-600); color: var(--emerald-900); }
+.bullion-card__cta:hover .icon { translate: 3px 0; }
+.bullion-card__cta:active { scale: .985; }
+@media (max-width: 520px) {
+  .bullion-card__body { column-gap: var(--sp-2); row-gap: 8px; }
+  .bullion-card__weight { font-size: .74rem; }
+  .bullion-card__price { font-size: 1.04rem; }
+  .bullion-card__cta { min-height: 36px; font-size: .76rem; gap: 5px; letter-spacing: .02em; }
+  .bullion-card__cta .icon { width: 13px; height: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-tile__photo, .bullion-card__photo, .nav__chev, .bullion-card__cta, .bullion-card__cta .icon { transition: none; }
+}
+
+/* Pieces inside a chosen category: same quiet treatment as the heads. */
+.collection__grid .product { box-shadow: none; border-color: var(--line); background: var(--surface); }
+.collection__grid .product:hover { box-shadow: var(--shadow-2); translate: 0 -2px; }
+.collection__head { border-bottom-color: var(--line); }
+.collection__name { font-weight: 400; }
+.cat-tile, .nav__group-btn, .bullion-card__cta, .nav__sub a { touch-action: manipulation; -webkit-tap-highlight-color: rgba(169, 121, 31, .12); }
+.bullion-card__photo { height: auto; }
+@media (min-width: 641px) { .cat-tiles { grid-template-columns: repeat(4, 1fr); } }
+
+/* Gold biscuits on a phone: one swipe along a single row instead of four screens down. */
+@media (max-width: 520px) {
+  .bullion-grid {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 62%;
+    gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+    padding-bottom: var(--sp-2); scrollbar-width: none;
+  }
+  .bullion-grid::-webkit-scrollbar { display: none; }
+  .bullion-card { scroll-snap-align: start; }
+  .bullion-card__weight { font-size: .8rem; }
+  .bullion-card__price { font-size: 1.12rem; }
+  .bullion-card__cta { min-height: 40px; font-size: .8rem; }
+}

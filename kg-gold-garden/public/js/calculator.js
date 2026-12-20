@@ -290,21 +290,24 @@ export function initBullion({ config, rates }) {
       // A real photograph wins; the drawn ingot is the fallback for weights we
       // have no picture of yet.
       const art = b.image
-        ? `<img class="bullion-card__photo" src="${esc(b.image)}" alt="${esc(String(b.grams))} gram 24K gold ${esc(b.form.toLowerCase())}" loading="lazy">`
+        ? `<img class="bullion-card__photo" src="${esc(b.image)}" alt="${esc(String(b.grams))} gram 24K gold ${esc(b.form.toLowerCase())}" width="1000" height="1250" loading="lazy">`
         : `<div class="bullion-card__ingot" aria-hidden="true" style="width:${w}%;height:${h}px"></div>`;
 
       return `
-        <article class="bullion-card">
+        <article class="bullion-card" id="bullion-${b.grams}g">
           ${art}
-          <p class="bullion-card__weight">${b.grams} g</p>
-          <p class="bullion-card__form">${esc(b.purity)} · ${esc(b.form)}</p>
-          <p class="bullion-card__price">${inr(p.total)}</p>
-          <p class="bullion-card__tax">incl. 3% GST · indicative</p>
+          <div class="bullion-card__body">
+            <p class="bullion-card__head">
+              <span class="bullion-card__weight">${b.grams} g</span>
+              <span class="bullion-card__form">${esc(b.form)}</span>
+            </p>
+            <p class="bullion-card__price">${inr(p.total)} <span class="bullion-card__tax">incl. GST</span></p>
           <a class="bullion-card__cta" href="https://wa.me/91${esc(owner.waPhone ?? owner.phone)}?text=${encodeURIComponent(msg)}"
              target="_blank" rel="noopener">
             Check availability
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
+          </div>
         </article>`;
     })
     .join('');

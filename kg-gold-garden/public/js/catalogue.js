@@ -205,25 +205,87 @@ export async function initProducts({ config }) {
     ? data.groups
     : [{ id: 'all', name: '', blurb: '', items: data.items }];
 
-  grid.innerHTML = groups
+  // Category heads first. A category's pieces appear only once it is chosen.
+  const tileArt = (g) => {
+    const shot = g.items.find((p) => p.image);
+    return shot
+      ? `<img class="cat-tile__photo" src="${esc(shot.image)}" alt="" width="800" height="1000" loading="lazy">`
+      : placeholderSvg(g.items[0].category);
+  };
+
+  const tiles = groups
     .map(
       (g) => `
-      <section class="collection" aria-labelledby="col-${esc(g.id)}">
-        ${
-          g.name
-            ? `<header class="collection__head">
-                 <h3 class="collection__name" id="col-${esc(g.id)}">${esc(g.name)}</h3>
-                 ${g.blurb ? `<p class="collection__blurb">${esc(g.blurb)}</p>` : ''}
-                 <span class="collection__count">${g.items.length} piece${g.items.length === 1 ? '' : 's'}</span>
-               </header>`
-            : ''
-        }
-        <div class="collection__grid" role="list">
+      <button type="button" class="cat-tile" data-cat="${esc(g.id)}" aria-expanded="false" aria-controls="panel-${esc(g.id)}">
+        <span class="cat-tile__media">${tileArt(g)}</span>
+        <span class="cat-tile__name">${esc(g.name || 'Pieces')}</span>
+        <span class="cat-tile__count">${g.items.length} piece${g.items.length === 1 ? '' : 's'}</span>
+      </button>`
+    )
+    .join('');
+
+  const panels = groups
+    .map(
+      (g) => `
+      <section class="collection" id="panel-${esc(g.id)}" data-panel="${esc(g.id)}" aria-labelledby="col-${esc(g.id)}" hidden>
+        <header class="collection__head">
+          <h3 class="collection__name" id="col-${esc(g.id)}">${esc(g.name)}</h3>
+          ${g.blurb ? `<p class="collection__blurb">${esc(g.blurb)}</p>` : ''}
+          <button type="button" class="collection__back" data-cat-close>All categories</button>
+        </header>
+        <div class="collection__grid">
           ${g.items.map((p) => card(p, g.name)).join('')}
         </div>
       </section>`
     )
     .join('');
+
+  grid.innerHTML = `<div class="cat-tiles">${tiles}</div><div class="cat-panels">${panels}</div>`;
+
+  const openCat = (id, { scroll = true, sync = true } = {}) => {
+    const known = groups.some((g) => g.id === id);
+    grid.classList.toggle('is-open', known && !!id);
+    grid.querySelectorAll('.cat-tile').forEach((t) => {
+      const on = known && t.dataset.cat === id;
+      t.setAttribute('aria-expanded', String(on));
+      t.classList.toggle('is-active', on);
+    });
+    grid.querySelectorAll('[data-panel]').forEach((p) => {
+      p.hidden = !(known && p.dataset.panel === id);
+    });
+    if (sync) {
+      const want = known ? `#pieces/${id}` : '#products';
+      if (location.hash !== want) history.pushState(null, '', want);
+    }
+    if (scroll) {
+      const target = grid.querySelector('.cat-tiles') ?? grid;
+      target?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }
+  };
+
+  grid.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cat-close]')) return openCat(null);
+    const tile = e.target.closest('.cat-tile');
+    if (tile) openCat(tile.classList.contains('is-active') ? null : tile.dataset.cat);
+  });
+
+  // A link like /#pieces/rings opens that category, and Back steps out of it.
+  const fromHash = ({ scroll }) => {
+    const m = location.hash.match(/^#pieces\/([\w-]+)$/);
+    if (m && groups.some((g) => g.id === m[1])) openCat(m[1], { scroll, sync: false });
+    else if (grid.classList.contains('is-open')) openCat(null, { scroll: false, sync: false });
+  };
+  window.addEventListener('popstate', () => fromHash({ scroll: true }));
+  if (/^#pieces\//.test(location.hash)) requestAnimationFrame(() => fromHash({ scroll: true }));
+
+  // The mobile menu links straight to a category.
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-open-cat]');
+    if (!link) return;
+    e.preventDefault();
+    openCat(link.dataset.openCat);
+  });
 
   const shortlist = initShortlist({ lookup, config });
 
@@ -247,15 +309,17 @@ export async function initProducts({ config }) {
   });
 
   initViewer({ grid, lookup, shortlist });
-  openFromLink(lookup);
+  openFromLink(lookup, groups, openCat);
 }
 
 /** Opens a piece straight away when someone follows a shared link. */
-function openFromLink(lookup) {
+function openFromLink(lookup, groups, openCat) {
   const id = new URLSearchParams(location.search).get('piece');
   if (!id || !lookup.has(id)) return;
   const card = document.querySelector(`[data-product="${CSS.escape(id)}"]`);
   if (!card) return;
+  const owner = groups.find((g) => g.items.some((p) => p.id === id));
+  if (owner) openCat(owner.id, { scroll: false });
   requestAnimationFrame(() => {
     card.scrollIntoView({ behavior: 'auto', block: 'center' });
     card.click();

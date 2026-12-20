@@ -203,7 +203,7 @@
       "grams": 10,
       "makingPct": 2,
       "blurb": "Ten grams, 999 fine. The size most people buy as savings.",
-      "image": "/assets/products/biscuit-10g.webp"
+      "image": "/assets/products/gold-10g-new.webp"
     },
     {
       "id": "bar-50g",
@@ -225,7 +225,7 @@
       "grams": 1,
       "makingPct": 2,
       "blurb": "One gram, 999 fine. The smallest way to start, and a common gift at Dhanteras.",
-      "image": "/assets/products/bar-1g.webp"
+      "image": "/assets/products/gold-1g-new.webp"
     },
     {
       "id": "bar-2g",
@@ -236,7 +236,7 @@
       "grams": 2,
       "makingPct": 2,
       "blurb": "Two grams, 999 fine, sealed in its assay card.",
-      "image": "/assets/products/bar-2g.webp"
+      "image": "/assets/products/gold-2g-new.webp"
     },
     {
       "id": "bar-5g",
@@ -247,7 +247,7 @@
       "grams": 5,
       "makingPct": 2,
       "blurb": "Five grams, 999 fine. A practical size to buy a little at a time.",
-      "image": "/assets/products/bar-5g.webp"
+      "image": "/assets/products/gold-5g-new.webp"
     },
     {
       "id": "biscuit-100g",

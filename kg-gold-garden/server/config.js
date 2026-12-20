@@ -158,7 +158,6 @@ export const COLLECTIONS = [
   { id: 'earring', name: 'Earrings', blurb: 'Studs, drops and jhumkas.' },
   { id: 'bangle', name: 'Kada & bangles', blurb: 'Plain, carved, and stone-set.' },
   { id: 'band', name: 'Half-kada bands', blurb: 'A gold fitting on a soft band, for everyday wear.' },
-  { id: 'coin', name: 'Gold biscuits & coins', blurb: '999 fine, bought as savings rather than to wear.' },
 ];
 
 /**
@@ -188,10 +187,10 @@ export const FINISHES = [
 
 /** Bullion the showroom retails. Weights only — no invented stock counts. */
 export const BULLION = [
-  { grams: 1, purity: '24K', form: 'Biscuit', image: '/assets/products/bar-1g.webp' },
-  { grams: 2, purity: '24K', form: 'Biscuit', image: '/assets/products/bar-2g.webp' },
-  { grams: 5, purity: '24K', form: 'Biscuit', image: '/assets/products/bar-5g.webp' },
-  { grams: 10, purity: '24K', form: 'Biscuit', image: '/assets/products/biscuit-10g.webp' },
+  { grams: 1, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-1g-new.webp' },
+  { grams: 2, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-2g-new.webp' },
+  { grams: 5, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-5g-new.webp' },
+  { grams: 10, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-10g-new.webp' },
   { grams: 20, purity: '24K', form: 'Bar', image: '/assets/products/bar-20g.webp' },
   { grams: 50, purity: '24K', form: 'Bar', image: '/assets/products/bar-50g.webp' },
   { grams: 100, purity: '24K', form: 'Biscuit', image: '/assets/products/biscuit-100g.webp' },

@@ -92,7 +92,8 @@ export async function getProducts() {
 
   // Anything with an unrecognised category still gets shown rather than lost.
   const grouped = new Set(groups.flatMap((g) => g.items.map((i) => i.id)));
-  const leftovers = items.filter((p) => !grouped.has(p.id));
+  // Biscuits and coins live in their own section, so they are not repeated here.
+  const leftovers = items.filter((p) => !grouped.has(p.id) && p.category !== 'coin');
   if (leftovers.length) {
     groups.push({ id: 'other', name: 'More pieces', blurb: '', items: leftovers });
   }

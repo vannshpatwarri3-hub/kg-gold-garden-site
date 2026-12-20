@@ -54,8 +54,35 @@ export function initNav() {
     menu.hidden = false;
   });
 
+  // One sub-list open at a time, so the menu never grows taller than the screen.
   menu.addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') closeMenu();
+    const btn = e.target.closest('.nav__group-btn');
+    if (btn) {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      menu.querySelectorAll('.nav__group-btn').forEach((b) => {
+        b.setAttribute('aria-expanded', 'false');
+        document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+      });
+      if (!open) {
+        btn.setAttribute('aria-expanded', 'true');
+        document.getElementById(btn.getAttribute('aria-controls')).hidden = false;
+      }
+      return;
+    }
+    const link = e.target.closest('a');
+    if (!link) return;
+    // The biscuits sit in a sideways row on phones, so scroll both ways to the chosen one.
+    const card = /^#bullion-\d+g$/.test(link.getAttribute('href') ?? '')
+      ? document.querySelector(link.getAttribute('href'))
+      : null;
+    if (card) {
+      e.preventDefault();
+      history.replaceState(null, '', link.getAttribute('href'));
+      closeMenu();
+      card.scrollIntoView({ behavior: 'auto', block: 'start', inline: 'start' });
+      return;
+    }
+    closeMenu();
   });
 
   document.addEventListener('keydown', (e) => {
