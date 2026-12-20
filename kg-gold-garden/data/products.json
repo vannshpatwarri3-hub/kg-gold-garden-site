@@ -214,7 +214,7 @@
       "grams": 50,
       "makingPct": 2,
       "blurb": "Fifty grams, 999 fine. Bought outright rather than built up.",
-      "image": "/assets/products/bar-50g.webp"
+      "image": "/assets/products/gold-50g-new.webp"
     },
     {
       "id": "bar-1g",
@@ -258,7 +258,7 @@
       "grams": 100,
       "makingPct": 2,
       "blurb": "One hundred grams, 999 fine. The largest bar we keep on the counter.",
-      "image": "/assets/products/biscuit-100g.webp"
+      "image": "/assets/products/gold-100g-new.webp"
     }
   ]
 }

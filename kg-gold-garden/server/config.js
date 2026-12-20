@@ -191,9 +191,9 @@ export const BULLION = [
   { grams: 2, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-2g-new.webp' },
   { grams: 5, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-5g-new.webp' },
   { grams: 10, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-10g-new.webp' },
-  { grams: 20, purity: '24K', form: 'Bar', image: '/assets/products/bar-20g.webp' },
-  { grams: 50, purity: '24K', form: 'Bar', image: '/assets/products/bar-50g.webp' },
-  { grams: 100, purity: '24K', form: 'Biscuit', image: '/assets/products/biscuit-100g.webp' },
+  { grams: 20, purity: '24K', form: 'Bar', image: '/assets/products/gold-20g-new.webp' },
+  { grams: 50, purity: '24K', form: 'Bar', image: '/assets/products/gold-50g-new.webp' },
+  { grams: 100, purity: '24K', form: 'Biscuit', image: '/assets/products/gold-100g-new.webp' },
 ];
 
 export const money = (n) =>
