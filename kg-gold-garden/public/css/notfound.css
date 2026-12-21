@@ -1,0 +1,5 @@
+.nf-body { min-height: 100dvh; display: grid; place-items: center; background: var(--ivory, #FDFBF6); }
+.nf { max-width: 34rem; padding: 2rem 1.5rem; text-align: center; }
+.nf__brand { letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.8rem; color: var(--gold-600, #8a6a1f); margin: 0 0 1.25rem; }
+.nf__title { font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; margin: 0 0 1rem; color: var(--emerald-900, #12352b); }
+.nf__text { color: #555; line-height: 1.6; margin: 0 0 2rem; }

@@ -939,7 +939,7 @@ app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
 
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ ok: false, error: 'Not found' });
-  res.status(404).sendFile(path.join(ROOT, 'public', 'index.html'));
+  res.status(404).sendFile(path.join(ROOT, 'public', '404.html'));
 });
 
 app.use((err, _req, res, _next) => {
